@@ -33,7 +33,8 @@ public class AuthService {
     @Transactional
     public void register(RegisterRequest request) {
 
-        if (userRepository.existsByEmail(request.email())) {
+        if (userRepository.existsByEmail(request.email())
+                || userRepository.existsByUsername(request.username())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Registration error. Please check your information and try again."
             );
