@@ -9,9 +9,27 @@ last_name varchar(100) NOT NULL,
 email varchar(255) NOT NULL,
 username varchar(50) NOT NULL,
 password varchar(255) NOT NULL,
+failed_login_attempts int NOT NULL DEFAULT 0,
+locked_until timestamp NULL,
 UNIQUE (ID),
 UNIQUE (email)
 );
+
+Login lockout state is stored on each user. Five consecutive incorrect passwords
+trigger a 30-second lockout. A successful login clears the counter. When the
+lockout time has passed, the next login attempt starts a fresh counter window.
+If the database already has a users table and Hibernate is configured with
+`ddl-auto=validate`, apply this schema update first:
+
+ALTER TABLE users
+    ADD COLUMN failed_login_attempts INT NOT NULL DEFAULT 0,
+    ADD COLUMN locked_until TIMESTAMP NULL;
+
+To manually unlock an account, reset both fields:
+
+UPDATE users
+SET failed_login_attempts = 0, locked_until = NULL
+WHERE email = 'user@example.com';
 
 The email and the ID must both be unique values here. One of the strange things that was
 encountered was that by default the jpa was converting my firstName into first_name. I elected to 
@@ -51,4 +69,4 @@ has a good tool for generating mass numbers of json requests for endpoint testin
 was odd formatting errors, and incorrect calling of packages in the code, specifically with the argon2 spring packages.
 While others occurred, this one immediately comes to mind. using the springboot debug, I was able to validate that the jwt
 was being properly authenticated. I also was able to confirm that modifying the tokens did cause them to be rejected. I was
-wary especially due to the warning, that the jwt would not see proper authentication. 
+wary especially due to the warning, that the jwt would not see proper authentication.

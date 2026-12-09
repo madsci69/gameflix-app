@@ -83,7 +83,7 @@ class AuthServiceTest {
     void loginReturnsBearerTokenForValidCredentials() {
         LoginRequest request = new LoginRequest("ada@example.com", "password123");
         User user = new User("Ada", "Lovelace", request.email(), "ada", "encoded-password");
-        when(userRepository.findByEmail(request.email())).thenReturn(Optional.of(user));
+        when(userRepository.findByEmailForUpdate(request.email())).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(request.password(), user.getPasswordHash())).thenReturn(true);
         when(jwtService.generateToken(request.email())).thenReturn("signed-token");
 
@@ -97,7 +97,7 @@ class AuthServiceTest {
     @Test
     void loginRejectsUnknownEmail() {
         LoginRequest request = new LoginRequest("missing@example.com", "password123");
-        when(userRepository.findByEmail(request.email())).thenReturn(Optional.empty());
+        when(userRepository.findByEmailForUpdate(request.email())).thenReturn(Optional.empty());
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class, () -> authService.login(request));
@@ -110,7 +110,7 @@ class AuthServiceTest {
     void loginRejectsIncorrectPassword() {
         LoginRequest request = new LoginRequest("ada@example.com", "wrong-password");
         User user = new User("Ada", "Lovelace", request.email(), "ada", "encoded-password");
-        when(userRepository.findByEmail(request.email())).thenReturn(Optional.of(user));
+        when(userRepository.findByEmailForUpdate(request.email())).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(request.password(), user.getPasswordHash())).thenReturn(false);
 
         ResponseStatusException exception = assertThrows(

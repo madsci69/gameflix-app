@@ -1,6 +1,7 @@
 package com.example.gameflixapp.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 
 
 
@@ -27,6 +28,12 @@ import jakarta.persistence.*;
 
         @Column(name = "password", nullable = false, length = 255)
         private String password;
+
+        @Column(name = "failed_login_attempts", nullable = false)
+        private int failedLoginAttempts;
+
+        @Column(name = "locked_until")
+        private Instant lockedUntil;
 
 
         protected User() {
@@ -69,6 +76,30 @@ import jakarta.persistence.*;
 
         public String getPasswordHash() {
             return password;
+        }
+
+        public int getFailedLoginAttempts() {
+            return failedLoginAttempts;
+        }
+
+        public Instant getLockedUntil() {
+            return lockedUntil;
+        }
+
+        public boolean isLockedAt(Instant now) {
+            return lockedUntil != null && lockedUntil.isAfter(now);
+        }
+
+        public void recordFailedLogin(Instant now, int maximumAttempts, long lockoutSeconds) {
+            failedLoginAttempts++;
+            if (failedLoginAttempts >= maximumAttempts) {
+                lockedUntil = now.plusSeconds(lockoutSeconds);
+            }
+        }
+
+        public void resetLoginFailures() {
+            failedLoginAttempts = 0;
+            lockedUntil = null;
         }
 
         public void setId(Long id) {
