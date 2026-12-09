@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My library · Gameflix</title><link rel="stylesheet" th:href="@{/css/gameflix.css}"></head>
+<body>
+<header class="topbar"><a class="brand" th:href="@{/home}"><span class="brand-mark">G</span> GAMEFLIX</a><nav><a th:href="@{/home}">Home</a><a th:href="@{/games}">Games</a><a class="active" th:href="@{/library}">My library</a></nav><form method="post" th:action="@{/logout}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="button quiet" type="submit">Sign out</button></form></header>
+<main class="page-shell"><section class="page-title"><p class="eyebrow">SAVED FOR LATER</p><h1>My library</h1><p class="muted">Your personal collection, all in one place.</p></section>
+    <div class="game-grid" th:if="${!library.isEmpty()}">
+        <article class="game-card" th:each="entry,iter : ${library}"><div class="game-art" th:classappend="| art-${iter.index % 4}|"><span class="art-symbol">✦</span></div><div class="game-copy"><span class="genre">IN YOUR LIBRARY</span><h3 th:text="${entry.title}">Game title</h3><p th:text="${entry.description ?: 'A new adventure awaits.'}">Description</p><form method="post" th:action="@{/library/remove}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><input type="hidden" name="gameId" th:value="${entry.gameId}"><button class="button secondary" type="submit">Remove from library</button></form></div></article>
+    </div>
+    <div class="empty-state" th:if="${library.isEmpty()}"><span>＋</span><h2>Your library is waiting</h2><p>Browse the catalog and add games you want to keep close.</p><a class="button primary" th:href="@{/games}">Browse games</a></div>
+</main>
+</body></html>

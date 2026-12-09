@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · Gameflix</title><link rel="stylesheet" th:href="@{/css/gameflix.css}">
+</head>
+<body class="auth-page">
+<main class="auth-card">
+    <a class="brand" th:href="@{/}"><span class="brand-mark">G</span> GAMEFLIX</a>
+    <p class="eyebrow">YOUR GAMES, TOGETHER</p><h1>Welcome back</h1>
+    <p class="muted">Sign in to pick up where you left off.</p>
+    <div class="notice success" th:if="${param.registered}">Account created. You can sign in now.</div>
+    <div class="notice error" th:if="${error}" th:text="${error}"></div>
+    <form method="post" th:action="@{/login}" class="form-stack">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label>Email<input type="email" name="email" autocomplete="email" required th:value="${email}"></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="button primary full" type="submit">Sign in</button>
+    </form>
+    <p class="auth-switch">New to Gameflix? <a th:href="@{/register}">Create an account</a></p>
+</main>
+</body></html>

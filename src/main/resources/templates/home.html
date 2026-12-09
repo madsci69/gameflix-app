@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home · Gameflix</title><link rel="stylesheet" th:href="@{/css/gameflix.css}"></head>
+<body>
+<header class="topbar"><a class="brand" th:href="@{/home}"><span class="brand-mark">G</span> GAMEFLIX</a><nav><a class="active" th:href="@{/home}">Home</a><a th:href="@{/games}">Games</a><a th:href="@{/library}">My library</a></nav><form method="post" th:action="@{/logout}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button class="button quiet" type="submit">Sign out</button></form></header>
+<main class="page-shell">
+    <section class="welcome-panel"><div><p class="eyebrow">PLAYER HOME</p><h1>Good to see you, <span th:text="${user.firstName}">Player</span>.</h1><p class="muted">Your next favorite game is waiting.</p><a class="button primary" th:href="@{/games}">Explore games <span aria-hidden="true">→</span></a></div><div class="welcome-icon" aria-hidden="true">✦</div></section>
+    <section class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Ready when you are</h2></div><a class="text-link" th:href="@{/library}">Open library →</a></section>
+    <div class="stat-card"><span class="stat-number" th:text="${gameCount}">0</span><span class="muted">games in your library</span></div>
+    <section class="section-heading"><div><p class="eyebrow">DISCOVER</p><h2>Featured games</h2></div><a class="text-link" th:href="@{/games}">Browse all →</a></section>
+    <div class="game-grid">
+        <article class="game-card" th:each="game,iter : ${games}"><div class="game-art" th:classappend="| art-${iter.index % 4}|"><span class="art-symbol">✦</span></div><div class="game-copy"><span class="genre" th:text="${game.genre ?: 'GAME'}">GENRE</span><h3 th:text="${game.title}">Game title</h3><p th:text="${game.description}">Description</p></div></article>
+    </div>
+</main>
+</body></html>
